@@ -2,40 +2,55 @@
 
 ![PPGS Overview](imgs/ppgs.png?raw=true "PPGS Overview")
 
-### Environment Setup
+### Quick Start On V100
 
-- We recommend pipenv for creating and managing virtual environments (dependencies for other environment managers can be found in `Pipfile`)
+Create the conda environment and install the only extra dependency used by this repo:
 
-```
+```bash
 git clone https://github.com/martius-lab/PPGS
 cd PPGS
-pipenv install
-pipenv shell
+conda env create -f environment.v100.yml
+conda activate ppgs-v100
+bash scripts/bootstrap_v100.sh
 ```
 
-- For simplicity, this codebase is ready for training on two of the three environments (IceSlider and DigitJump). They are part of the *puzzlegen* package, which we provide [here](https://github.com/martius-lab/puzzlegen), and can be simply installed with
-```
-pip install -e git+https://github.com/martius-lab/puzzlegen#egg=puzzlegen
+Generate the offline datasets for IceSlider:
+
+```bash
+python -m puzzlegen.extract_trajectories --record-dir data/ice_slider/train --env-name ice_slider --start-level 0 --number-levels 1000 --max-steps 20 --n-repeat 20 --random 1
+python -m puzzlegen.extract_trajectories --record-dir data/ice_slider/test --env-name ice_slider --start-level 1000 --number-levels 1000 --max-steps 20 --n-repeat 5 --random 1
 ```
 
-- Offline datasets can be generated for training and validation. In the case of IceSlider we can use
+Train and evaluate IceSlider:
 
-```
-python -m puzzlegen.extract_trajectories --record-dir /path/to/train_data --env-name ice_slider --start-level 0 --number-levels 1000 --max-steps 20 --n-repeat 20 --random 1
-python -m puzzlegen.extract_trajectories --record-dir /path/to/test_data --env-name ice_slider --start-level 1000 --number-levels 1000 --max-steps 20 --n-repeat 5 --random 1
+```bash
+python main.py --config configs/ice_slider_repro.json
 ```
 
-- Finally, we can add the paths to the extracted datasets in `default_params.json` as data_params.train_path and data_params.test_path. We should also set the name
-  of the environment for validation in data_params.env_name ("ice_slider" for IceSlider or "digit_jump" for DigitJump).
-  
-- Training and evaluation are performed sequentially by running
+Monitor training:
+
+```bash
+tensorboard --logdir results --port 6006
 ```
-python main.py
+
+Generate the offline datasets for DigitJump:
+
+```bash
+python -m puzzlegen.extract_trajectories --record-dir data/digit_jump/train --env-name digit_jump --start-level 0 --number-levels 1000 --max-steps 20 --n-repeat 20 --random 1
+python -m puzzlegen.extract_trajectories --record-dir data/digit_jump/test --env-name digit_jump --start-level 1000 --number-levels 1000 --max-steps 20 --n-repeat 5 --random 1
 ```
+
+Train and evaluate DigitJump:
+
+```bash
+python main.py --config configs/digit_jump_repro.json
+```
+
+The bootstrap script clones `puzzlegen` next to this repository by default. Set `PUZZLEGEN_DIR=/path/to/puzzlegen` before running the script if you want to reuse an existing checkout.
 
 ## Configuration
 
-All settings can be handled by editing `default_config.json`.
+All settings can be handled by editing `default_params.json` or one of the JSON files in `configs/`.
 
 | Param         | Default           | Info  |
 | ------------- | ------------- | -----:|
@@ -86,5 +101,3 @@ All settings can be handled by editing `default_config.json`.
 | eval_params.planner_params.replan horizon | 10 | T_max for full planner |
 | eval_params.planner_params.snap | false | snaps new vertices to visited ones |
 | working_dir |  "results/ppgs" | directory for checkpoints and results |
-
-

@@ -2,6 +2,7 @@ import os
 import time
 import torch
 import json
+import argparse
 from torch.utils.tensorboard import SummaryWriter
 from src.data import EnvDataset
 from src.model import get_model
@@ -67,4 +68,7 @@ def main(train_params, eval_params, model_params, optimizer_params, data_params,
 
 
 if __name__ == '__main__':
-    main(**recursive_objectify(json.load(open('default_params.json'))))
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--config', default='default_params.json', help='path to JSON config file')
+    args = parser.parse_args()
+    main(**recursive_objectify(json.load(open(args.config))))

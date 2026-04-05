@@ -1,0 +1,21 @@
+name: ppgs-v100
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.10
+  - git
+  - pip
+  - pytorch=2.5.*
+  - torchvision=0.20.*
+  - pytorch-cuda=11.8
+  - numpy=1.26.*
+  - matplotlib=3.9.*
+  - tensorboard=2.18.*
+  - networkx=3.4.*
+  - gym=0.26.2
+  - imageio=2.36.*
+  - imageio-ffmpeg=0.5.*
+  - scikit-learn=1.5.*
+  - opencv
